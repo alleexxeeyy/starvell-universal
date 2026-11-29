@@ -96,6 +96,8 @@ bash <(curl -s https://raw.githubusercontent.com/alleexxeeyy/starvell-universal/
 | `svuniversal disable` | **❌ Выключить авто-запуск бота**   |
 
 ### 🔑 Где взять Session
+Ещё нет аккаунта на Starvell? [Зарегистрируйтесь по ссылке](https://starvell.com/r/fdev).
+
 Бот работает от вашего аккаунта Starvell по cookie `session`. Войдите на [starvell.com](https://starvell.com) в браузере, откройте инструменты разработчика (F12) → **Application** (в Firefox — **Хранилище**) → **Cookies** → `https://starvell.com` и скопируйте значение `session`. Его же можно вставить строкой кук целиком — бот сам найдёт нужное.
 
 > ⚠️ Session даёт полный доступ к аккаунту. Никому её не передавайте. Если она утекла — выйдите из аккаунта на сайте, старая сессия перестанет работать.
