@@ -69,8 +69,8 @@ async def handler_waiting_for_session(message: types.Message, state: FSMContext)
         await throw_float_message(
             state=state,
             message=message,
-            text=templ.auth_float_text("🍪 <b>Session</b> успешно изменён"),
-            reply_markup=templ.back_kb(calls.MenuNavigation(to="auth").pack())
+            text=templ.auth_float_text("🍪 <b>Session</b> успешно изменён" + templ.RESTART_NOTE),
+            reply_markup=templ.restart_offer_kb(calls.MenuNavigation(to="auth").pack())
         )
     except Exception as e:
         await throw_float_message(
@@ -98,8 +98,8 @@ async def handler_waiting_for_user_agent(message: types.Message, state: FSMConte
         await throw_float_message(
             state=state,
             message=message,
-            text=templ.auth_float_text(f"✅ <b>User Agent</b> был успешно изменён на <b>{user_agent}</b>"),
-            reply_markup=templ.back_kb(calls.MenuNavigation(to="auth").pack())
+            text=templ.auth_float_text(f"✅ <b>User Agent</b> был успешно изменён на <b>{user_agent}</b>" + templ.RESTART_NOTE),
+            reply_markup=templ.restart_offer_kb(calls.MenuNavigation(to="auth").pack())
         )
     except Exception as e:
         await throw_float_message(
@@ -131,8 +131,8 @@ async def handler_waiting_for_sv_proxy(message: types.Message, state: FSMContext
         await throw_float_message(
             state=state,
             message=message,
-            text=templ.auth_float_text(f"✅ <b>Прокси для Starvell</b> был успешно изменён на <b>{proxy}</b>"),
-            reply_markup=templ.back_kb(calls.MenuNavigation(to="conn").pack())
+            text=templ.auth_float_text(f"✅ <b>Прокси для Starvell</b> был успешно изменён на <b>{proxy}</b>" + templ.RESTART_NOTE),
+            reply_markup=templ.restart_offer_kb(calls.MenuNavigation(to="conn").pack())
         )
     except Exception as e:
         await throw_float_message(
@@ -164,8 +164,8 @@ async def handler_waiting_for_tg_proxy(message: types.Message, state: FSMContext
         await throw_float_message(
             state=state,
             message=message,
-            text=templ.auth_float_text(f"✅ <b>Прокси для Telegram</b> был успешно изменён на <b>{proxy}</b>"),
-            reply_markup=templ.back_kb(calls.MenuNavigation(to="conn").pack())
+            text=templ.auth_float_text(f"✅ <b>Прокси для Telegram</b> был успешно изменён на <b>{proxy}</b>" + templ.RESTART_NOTE),
+            reply_markup=templ.restart_offer_kb(calls.MenuNavigation(to="conn").pack())
         )
     except Exception as e:
         await throw_float_message(
@@ -195,11 +195,8 @@ async def handler_waiting_for_tg_custom_api_url(message: types.Message, state: F
         await throw_float_message(
             state=state,
             message=message,
-            text=templ.conn_float_text(
-                f"✅ <b>Кастомный URL Telegram API</b> был успешно изменён на <b>{cust_api_url}</b>"
-                f"\n\n❗ Изменения применятся после перезагрузки бота"
-            ),
-            reply_markup=templ.back_kb(calls.MenuNavigation(to="conn").pack())
+            text=templ.conn_float_text(f"✅ <b>Кастомный URL Telegram API</b> был успешно изменён на <b>{cust_api_url}</b>" + templ.RESTART_NOTE),
+            reply_markup=templ.restart_offer_kb(calls.MenuNavigation(to="conn").pack())
         )
     except Exception as e:
         await throw_float_message(
@@ -229,8 +226,8 @@ async def handler_waiting_for_requests_timeout(message: types.Message, state: FS
         await throw_float_message(
             state=state,
             message=message,
-            text=templ.conn_float_text(f"✅ <b>Таймаут запросов</b> был успешно изменён на <b>{timeout}</b> сек."),
-            reply_markup=templ.back_kb(calls.MenuNavigation(to="conn").pack())
+            text=templ.conn_float_text(f"✅ <b>Таймаут запросов</b> был успешно изменён на <b>{timeout}</b> сек." + templ.RESTART_NOTE),
+            reply_markup=templ.restart_offer_kb(calls.MenuNavigation(to="conn").pack())
         )
     except Exception as e:
         await throw_float_message(
