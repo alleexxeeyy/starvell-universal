@@ -178,15 +178,30 @@ class StarvellBot:
 
     def msg(self, message_name: str, messages_config_name: str = "messages",
             messages_data: dict = DATA, **kwargs) -> str | None:
-        kwargs.setdefault("account", msg_account(self.client.me))
-        messages = sett.get(messages_config_name, messages_data) or {}
-        mess = messages.get(message_name, {})
-        if not mess.get("enabled"):
-            return None
-        lines: list[str] = mess.get("text", [])
-        if not lines:
-            return None
-        return format_text("\n".join(lines), **kwargs)
+        try:
+            messages = sett.get(messages_config_name, messages_data) or {}
+            mess = messages.get(message_name, {})
+            if not mess.get("enabled"):
+                return None
+            lines = mess.get("text")
+            if not isinstance(lines, list):
+                raise TypeError
+            kwargs.setdefault("account", msg_account(self.client.me))
+            text = format_text("\n".join(lines), **kwargs)
+            if text.strip():
+                return text
+            reason = "пустой текст"
+        except Exception as e:
+            reason = type(e).__name__
+
+        logger.error(f"{Fore.LIGHTRED_EX}Не удалось подготовить сообщение {message_name}: {Fore.WHITE}{reason}")
+        try:
+            self.log_to_tg(log_text(
+                f"⚠️ Сообщение {escape(message_name)} не отправлено ({reason}). Проверьте текст в настройках сообщений."
+            ))
+        except Exception as e:
+            logger.error(f"{Fore.LIGHTRED_EX}Не удалось уведомить в Telegram: {Fore.WHITE}{type(e).__name__}")
+        return None
 
     def log_to_tg(self, text: str, kb=None):
         tgbot, loop = get_telegram_bot(), get_telegram_bot_loop()
@@ -533,7 +548,9 @@ class StarvellBot:
             f"\n<b>📦 Осталось:</b> {left} шт."
             f"\n\n⚠️ Выдайте товар вручную и пополните авто-выдачу"
         ), log_new_order_kb(chat_id, order.id))
-        text = self.msg("out_of_stock", order=msg_order(order))
+        buyer = self.cached_orders.get(order.id, {}).get("buyer") or self.chat_username(chat_id)
+        user = MsgUser(order.buyer_id, buyer or "-")
+        text = self.msg("out_of_stock", order=msg_order(order), user=user, chat=msg_chat(chat_id))
         if text:
             await self.send_message(chat_id, text, priority=PRIORITY_DELIVERY)
 
@@ -902,14 +919,14 @@ class StarvellBot:
             + ("\n\n⏪ <i>Заказ найден после перерыва в работе бота</i>" if event.catch_up else "")
         ), log_new_order_kb(chat_id, order.id, completed=order.seller_completed_at is not None))
 
-        buyer_user = MsgUser(order.buyer_id, buyer or "-")
+        buyer_user = MsgUser(order.buyer_id, buyer or cached.get("buyer") or "-")
         if chat_id:
             text = self.msg("new_order", order=msg_order(order), user=buyer_user, chat=msg_chat(chat_id))
             if text:
                 await self.send_message(chat_id, text)
             if chat_id not in self.initialized_users:
                 self.initialized_users.append(chat_id)
-                text = self.msg("first_message", user=buyer_user, chat=msg_chat(chat_id))
+                text = self.msg("first_message", order=msg_order(order), user=buyer_user, chat=msg_chat(chat_id))
                 if text:
                     await self.send_message(chat_id, text, priority=PRIORITY_LOW)
 
@@ -927,7 +944,8 @@ class StarvellBot:
             except StarvellError as e:
                 logger.error(f"{Fore.LIGHTRED_EX}Не удалось вернуть заказ {order.short_id} покупателя из ЧС: {Fore.WHITE}{e}")
             if refunded and chat_id:
-                text = self.msg("blacklist_order_refunded", order=msg_order(order))
+                user = MsgUser(order.buyer_id, buyer or "-")
+                text = self.msg("blacklist_order_refunded", order=msg_order(order), user=user, chat=msg_chat(chat_id))
                 if text:
                     await self.send_message(chat_id, text)
         self.notify("new_order", log_text(
@@ -970,7 +988,8 @@ class StarvellBot:
             return
         name = "order_completed" if isinstance(event, OrderCompletedEvent) else "order_refunded" if isinstance(event, OrderRefundedEvent) else None
         if name:
-            text = self.msg(name, order=msg_order(order), chat=msg_chat(chat_id))
+            user = MsgUser(order.buyer_id, buyer or self.chat_username(chat_id) or "-")
+            text = self.msg(name, order=msg_order(order), user=user, chat=msg_chat(chat_id))
             if text:
                 await self.send_message(chat_id, text)
 
