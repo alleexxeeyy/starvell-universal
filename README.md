@@ -15,7 +15,6 @@
   - **[Windows](#-windows)**
   - **[macOS](#-macos)**
   - **[Linux](#%EF%B8%8F-linux-ubuntu-24)**
-  - **[🌐 Cloudflare Workers](#-блокировка-telegram-используйте-cloudflare-workers)**
 - **[Для разработчиков](#-для-разработчиков)**
 - **[Ссылки](#-ссылки)**
 
@@ -101,50 +100,6 @@ bash <(curl -s https://raw.githubusercontent.com/alleexxeeyy/starvell-universal/
 Бот работает от вашего аккаунта Starvell по cookie `session`. Войдите на [starvell.com](https://starvell.com) в браузере, откройте инструменты разработчика (F12) → **Application** (в Firefox — **Хранилище**) → **Cookies** → `https://starvell.com` и скопируйте значение `session`. Его же можно вставить строкой кук целиком — бот сам найдёт нужное.
 
 > ⚠️ Session даёт полный доступ к аккаунту. Никому её не передавайте. Если она утекла — выйдите из аккаунта на сайте, старая сессия перестанет работать.
-
-## 🌐 Блокировка Telegram? Используйте Cloudflare Workers
-
-Если Telegram заблокирован в вашем регионе, бот не сможет подключиться к `api.telegram.org`. Решение — бесплатный прокси-воркер на Cloudflare. Всё настраивается за 2 минуты.
-
-### 🚀 Быстрый старт
-
-1. Зайдите в [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create application** → **Create Worker**
-2. Назовите воркер, например `tg-proxy`
-3. **Полностью удалите** шаблонный код из редактора и вставьте этот:
-
-```javascript
-export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-    const tgUrl = `https://api.telegram.org${url.pathname}${url.search}`;
-    const headers = new Headers(request.headers);
-    headers.set('Host', 'api.telegram.org');
-    return fetch(new Request(tgUrl, {
-      method: request.method, headers, body: request.body
-    }));
-  }
-}
-```
-
-4. Нажмите **Save and Deploy** ✅
-5. Скопируйте URL воркера — выглядит так: `https://tg-proxy.ваш-поддомен.workers.dev`
-
-### 🔧 Как использовать в боте
-
-При первом запуске бота, после ввода токена появится пункт:
-
-```
-┌────┤ Введите Кастомный URL Telegram API (опционально) ├────┐
-  Если Telegram заблокирован, можно указать URL
-  Cloudflare Worker-прокси вместо api.telegram.org
-  Или пропустите эту настройку, нажав Enter
-  
-  · Пример: https://tg-proxy.ваш-поддомен.workers.dev
-```
-
-Вставьте URL вашего воркера → **Enter**. Прокси для Telegram можно пропустить (тоже Enter). Готово! 🚀
-
-> **Важно:** URL можно указать и без `https://` — бот сам допишет. Достаточно просто `tg-proxy.ваш-поддомен.workers.dev`.
 
 ## 📚 Для разработчиков
 

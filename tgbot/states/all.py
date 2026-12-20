@@ -30,7 +30,6 @@ class SettingsStates(StatesGroup):
     waiting_for_requests_timeout = State()
     waiting_for_sv_proxy = State()
     waiting_for_tg_proxy = State()
-    waiting_for_tg_custom_api_url = State()
 
     waiting_for_notifications_chat_id = State()
     waiting_for_watermark_value = State()

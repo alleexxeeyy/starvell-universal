@@ -11,7 +11,6 @@ def conn_text():
     
     sv_proxy = config["starvell"]["api"]["proxy"] or "❌ Не задано"
     tg_proxy = config["telegram"]["api"]["proxy"] or "❌ Не задано"
-    tg_custom_api_url = config["telegram"]["api"]["custom_api_url"] or "❌ Не задано"
     requests_timeout = config["starvell"]["api"]["requests_timeout"] or "❌ Не задано"
 
     txt = textwrap.dedent(f"""
@@ -19,9 +18,6 @@ def conn_text():
 
         <b>🌐 Прокси для Starvell:</b> {sv_proxy}
         <b>🌐 Прокси для Telegram:</b> {tg_proxy}
-
-        <b>🔗 Кастомный URL Telegram API:</b> {tg_custom_api_url}
-        <blockquote><b>(?)</b> Если Telegram заблокирован, можно указать URL Cloudflare Worker-прокси (или другого reverse-proxy) вместо api.telegram.org. Изменения вступят в силу после перезагрузки бота.</blockquote>
 
         <b>📶 Таймаут подключения к starvell.com:</b> {requests_timeout} сек.
         <blockquote><b>(?)</b> Это максимальное время, за которое должен прийти ответ на запрос с сайта Starvell. Если время истекло, а ответ не пришёл — бот выдаст ошибку. Если у вас слабый интернет, указывайте значение больше.</blockquote>
@@ -34,13 +30,11 @@ def conn_kb():
     
     sv_proxy = config["starvell"]["api"]["proxy"] or "❌ Не задано"
     tg_proxy = config["telegram"]["api"]["proxy"] or "❌ Не задано"
-    tg_custom_api_url = config["telegram"]["api"]["custom_api_url"] or "❌ Не задано"
     requests_timeout = config["starvell"]["api"]["requests_timeout"] or "❌ Не задано"
 
     rows = [
         [InlineKeyboardButton(text=f"🌐 Прокси для Starvell: {sv_proxy}", callback_data="enter_sv_proxy")],
         [InlineKeyboardButton(text=f"🌐 Прокси для Telegram: {tg_proxy}", callback_data="enter_tg_proxy")],
-        [InlineKeyboardButton(text=f"🔗 Кастомный URL Telegram API: {tg_custom_api_url}", callback_data="enter_tg_custom_api_url")],
         [InlineKeyboardButton(text=f"🛜 Таймаут подключения к starvell.com: {requests_timeout} сек.", callback_data="enter_requests_timeout")],
         [InlineKeyboardButton(text="⬅️ Назад", callback_data=calls.MenuNavigation(to="default").pack())]
     ]
@@ -48,8 +42,6 @@ def conn_kb():
         rows[0].append(InlineKeyboardButton(text=f"❌ Убрать прокси", callback_data="clean_sv_proxy"))
     if config["telegram"]["api"]["proxy"]:
         rows[1].append(InlineKeyboardButton(text=f"❌ Убрать прокси", callback_data="clean_tg_proxy"))
-    if config["telegram"]["api"]["custom_api_url"]:
-        rows[2].append(InlineKeyboardButton(text=f"❌ Убрать URL", callback_data="clean_tg_custom_api_url"))
     kb = InlineKeyboardMarkup(inline_keyboard=rows)
     return kb
 
