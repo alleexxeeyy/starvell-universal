@@ -66,7 +66,8 @@ CONFIG = SettingsFile(
             },
             "bot": {
                 "password": "",
-                "signed_users": []
+                "signed_users": [],
+                "access_requests": True
             }
         },
         "updates": {
